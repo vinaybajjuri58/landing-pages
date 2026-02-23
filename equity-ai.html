@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EquityAI — AI-Powered Equity Research Analyst</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a0a; color: #e5e5e5; line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { text-decoration: none; color: inherit; }
+
+        /* Navbar */
+        .navbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(10,10,10,0.85); backdrop-filter: blur(20px);
+            border-bottom: 1px solid #1e1e1e; padding: 1rem 2rem;
+        }
+        .navbar-inner {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo { font-size: 1.25rem; font-weight: 800; color: #a78bfa; }
+        .logo span { color: #06b6d4; }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a { color: #737373; font-size: 0.9rem; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: #e5e5e5; }
+        .nav-cta {
+            background: #06b6d4; color: #0a0a0a; padding: 0.5rem 1.2rem;
+            border-radius: 8px; font-weight: 600; font-size: 0.85rem; transition: all 0.3s;
+        }
+        .nav-cta:hover { background: #22d3ee; box-shadow: 0 0 20px rgba(6,182,212,0.3); }
+
+        /* Hero */
+        .hero {
+            max-width: 1200px; margin: 0 auto; padding: 6rem 2rem 4rem; text-align: center;
+        }
+        .hero-badge {
+            display: inline-block; padding: 0.4rem 1.2rem; border-radius: 50px;
+            background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.3);
+            color: #a78bfa; font-size: 0.8rem; font-weight: 600; margin-bottom: 2rem;
+            letter-spacing: 0.05em; text-transform: uppercase;
+        }
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800;
+            line-height: 1.1; margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #e5e5e5 0%, #a78bfa 50%, #06b6d4 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .hero p {
+            font-size: 1.15rem; color: #737373; max-width: 700px; margin: 0 auto 2.5rem;
+            line-height: 1.7;
+        }
+        .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+        .btn-primary {
+            background: #06b6d4; color: #0a0a0a; padding: 0.85rem 2rem;
+            border-radius: 10px; font-weight: 700; font-size: 1rem; transition: all 0.3s;
+            display: inline-block;
+        }
+        .btn-primary:hover { background: #22d3ee; box-shadow: 0 0 30px rgba(6,182,212,0.4); transform: translateY(-1px); }
+        .btn-outline {
+            border: 1px solid #333; color: #e5e5e5; padding: 0.85rem 2rem;
+            border-radius: 10px; font-weight: 600; font-size: 1rem; transition: all 0.3s;
+            display: inline-block;
+        }
+        .btn-outline:hover { border-color: #a78bfa; color: #a78bfa; }
+
+        /* Demo Preview */
+        .demo-section { max-width: 900px; margin: 0 auto; padding: 0 2rem 5rem; }
+        .demo-card {
+            background: #111; border: 1px solid #1e1e1e; border-radius: 16px;
+            overflow: hidden;
+        }
+        .demo-header {
+            padding: 1.5rem 2rem 0; border-bottom: 1px solid #1e1e1e;
+        }
+        .demo-company { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
+        .demo-tags { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+        .demo-tag {
+            font-size: 0.75rem; color: #737373; background: #1a1a1a;
+            padding: 0.2rem 0.6rem; border-radius: 4px; font-family: monospace;
+        }
+        .demo-tabs { display: flex; gap: 0; }
+        .demo-tab {
+            padding: 0.75rem 1.25rem; font-size: 0.8rem; color: #737373;
+            font-weight: 500; border-bottom: 2px solid transparent; cursor: pointer;
+            transition: all 0.3s;
+        }
+        .demo-tab.active { color: #a78bfa; border-bottom-color: #a78bfa; }
+        .demo-body { padding: 1.5rem 2rem 2rem; }
+        .demo-body h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .demo-body .desc { font-size: 0.85rem; color: #737373; margin-bottom: 1rem; line-height: 1.6; }
+        .demo-rec {
+            display: inline-block; background: rgba(34,197,94,0.15); color: #22c55e;
+            padding: 0.3rem 0.8rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600;
+            margin-bottom: 1.25rem;
+        }
+        .demo-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+        .demo-col h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .demo-col.positives h4 { color: #22c55e; }
+        .demo-col.risks h4 { color: #ef4444; }
+        .demo-col li {
+            font-size: 0.8rem; color: #a3a3a3; margin-bottom: 0.35rem;
+            list-style: none; padding-left: 1rem; position: relative;
+        }
+        .demo-col li::before {
+            content: '•'; position: absolute; left: 0;
+        }
+        .demo-col.positives li::before { color: #22c55e; }
+        .demo-col.risks li::before { color: #ef4444; }
+        .demo-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+        .demo-metric {
+            background: #0a0a0a; border: 1px solid #1e1e1e; border-radius: 8px;
+            padding: 0.75rem; text-align: center;
+        }
+        .demo-metric .value { font-size: 1.1rem; font-weight: 700; color: #06b6d4; }
+        .demo-metric .label { font-size: 0.65rem; color: #737373; margin-top: 0.2rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+        /* Stats Banner */
+        .stats {
+            border-top: 1px solid #1e1e1e; border-bottom: 1px solid #1e1e1e;
+            padding: 3rem 2rem;
+        }
+        .stats-inner {
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem;
+            text-align: center;
+        }
+        .stat-value { font-size: 1.5rem; font-weight: 800; color: #a78bfa; }
+        .stat-label { font-size: 0.85rem; color: #737373; margin-top: 0.3rem; }
+
+        /* Modules */
+        .modules { max-width: 1200px; margin: 0 auto; padding: 6rem 2rem; }
+        .modules-title {
+            text-align: center; font-size: 2.2rem; font-weight: 800; margin-bottom: 1rem;
+        }
+        .modules-subtitle {
+            text-align: center; color: #737373; font-size: 1.05rem; max-width: 600px;
+            margin: 0 auto 4rem;
+        }
+        .module {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+            align-items: center; margin-bottom: 5rem;
+        }
+        .module.reverse { direction: rtl; }
+        .module.reverse > * { direction: ltr; }
+        .module-content {}
+        .module-icon {
+            font-size: 2.5rem; margin-bottom: 1rem;
+        }
+        .module-content h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.75rem; }
+        .module-content p { color: #737373; font-size: 0.95rem; line-height: 1.7; margin-bottom: 1rem; }
+        .module-features { list-style: none; }
+        .module-features li {
+            color: #a3a3a3; font-size: 0.85rem; padding: 0.4rem 0;
+            padding-left: 1.5rem; position: relative;
+        }
+        .module-features li::before {
+            content: '✓'; position: absolute; left: 0; color: #06b6d4; font-weight: 700;
+        }
+        .module-visual {
+            background: #111; border: 1px solid #1e1e1e; border-radius: 16px;
+            padding: 1.5rem; min-height: 250px;
+        }
+        .mock-assessment {
+            display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;
+        }
+        .mock-assessment .label { font-size: 0.85rem; color: #737373; }
+        .badge-yellow {
+            background: rgba(234,179,8,0.15); color: #eab308; padding: 0.25rem 0.75rem;
+            border-radius: 6px; font-size: 0.75rem; font-weight: 600;
+        }
+        .badge-avg {
+            background: #1a1a1a; color: #a3a3a3; padding: 0.25rem 0.75rem;
+            border-radius: 6px; font-size: 0.75rem; font-weight: 500;
+        }
+        .mock-finding {
+            padding: 0.6rem 0; border-bottom: 1px solid #1a1a1a;
+            font-size: 0.8rem; color: #a3a3a3;
+        }
+        .mock-finding:last-child { border-bottom: none; }
+        .mock-finding .dot {
+            display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+            margin-right: 0.5rem; vertical-align: middle;
+        }
+        .dot-green { background: #22c55e; }
+        .dot-yellow { background: #eab308; }
+        .dot-red { background: #ef4444; }
+
+        .mock-buy-badge {
+            display: inline-block; background: rgba(34,197,94,0.15); color: #22c55e;
+            padding: 0.3rem 1rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .mock-thesis {
+            background: #0a0a0a; border: 1px solid #1e1e1e; border-radius: 8px;
+            padding: 1rem; font-size: 0.8rem; color: #a3a3a3; line-height: 1.6;
+            margin-top: 1rem;
+        }
+        .mock-thesis .title { font-size: 0.75rem; color: #737373; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; font-weight: 600; }
+
+        .mock-trigger {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem;
+            background: #0a0a0a; border: 1px solid #1e1e1e; border-radius: 8px;
+            margin-bottom: 0.75rem;
+        }
+        .mock-trigger-icon {
+            width: 36px; height: 36px; border-radius: 8px; display: flex;
+            align-items: center; justify-content: center; font-size: 1rem;
+            background: rgba(6,182,212,0.1);
+        }
+        .mock-trigger-text { font-size: 0.8rem; color: #a3a3a3; }
+        .mock-trigger-label { font-size: 0.7rem; font-weight: 600; color: #06b6d4; }
+
+        .mock-ratio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+        .mock-ratio {
+            background: #0a0a0a; border: 1px solid #1e1e1e; border-radius: 8px;
+            padding: 0.75rem; text-align: center;
+        }
+        .mock-ratio .val { font-size: 1.25rem; font-weight: 700; color: #06b6d4; }
+        .mock-ratio .lbl { font-size: 0.65rem; color: #737373; margin-top: 0.15rem; text-transform: uppercase; letter-spacing: 0.03em; }
+
+        /* How It Works */
+        .how-it-works {
+            border-top: 1px solid #1e1e1e; padding: 6rem 2rem;
+        }
+        .how-inner { max-width: 1200px; margin: 0 auto; text-align: center; }
+        .how-inner h2 { font-size: 2.2rem; font-weight: 800; margin-bottom: 3.5rem; }
+        .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+        .step {
+            background: #111; border: 1px solid #1e1e1e; border-radius: 16px;
+            padding: 2.5rem 2rem; text-align: center; position: relative;
+        }
+        .step-number {
+            width: 48px; height: 48px; border-radius: 50%; background: rgba(167,139,250,0.1);
+            border: 2px solid #a78bfa; color: #a78bfa; display: flex; align-items: center;
+            justify-content: center; font-size: 1.2rem; font-weight: 800;
+            margin: 0 auto 1.5rem;
+        }
+        .step h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.75rem; }
+        .step p { color: #737373; font-size: 0.9rem; line-height: 1.6; }
+
+        /* Who Is This For */
+        .audience { max-width: 1200px; margin: 0 auto; padding: 0 2rem 6rem; }
+        .audience h2 { text-align: center; font-size: 2rem; font-weight: 800; margin-bottom: 3rem; }
+        .audience-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+        .audience-card {
+            background: #111; border: 1px solid #1e1e1e; border-radius: 12px;
+            padding: 1.5rem; text-align: center;
+        }
+        .audience-card .icon { font-size: 2rem; margin-bottom: 0.75rem; }
+        .audience-card h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .audience-card p { font-size: 0.8rem; color: #737373; line-height: 1.5; }
+
+        /* CTA */
+        .cta-section {
+            border-top: 1px solid #1e1e1e; padding: 6rem 2rem; text-align: center;
+        }
+        .cta-section h2 {
+            font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem;
+            background: linear-gradient(135deg, #a78bfa, #06b6d4);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .cta-section p { color: #737373; font-size: 1.1rem; margin-bottom: 2rem; }
+
+        /* Footer */
+        .footer {
+            border-top: 1px solid #1e1e1e; padding: 3rem 2rem; text-align: center;
+        }
+        .footer-inner { max-width: 1200px; margin: 0 auto; }
+        .footer-links { display: flex; gap: 2rem; justify-content: center; margin-bottom: 1.5rem; }
+        .footer-links a { color: #737373; font-size: 0.85rem; transition: color 0.3s; }
+        .footer-links a:hover { color: #a78bfa; }
+        .footer p { color: #404040; font-size: 0.8rem; }
+
+        /* Animations */
+        .fade-in { opacity: 0; transform: translateY(30px); transition: all 0.7s ease-out; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .module { grid-template-columns: 1fr; gap: 2rem; }
+            .module.reverse { direction: ltr; }
+            .demo-metrics { grid-template-columns: repeat(2, 1fr); }
+            .audience-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 2rem; }
+            .stats-inner { grid-template-columns: repeat(2, 1fr); }
+            .steps { grid-template-columns: 1fr; }
+            .demo-cols { grid-template-columns: 1fr; }
+            .demo-tabs { flex-wrap: wrap; }
+            .audience-grid { grid-template-columns: 1fr; }
+            .mock-ratio-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <div class="logo">Equity<span>AI</span></div>
+            <div class="nav-links">
+                <a href="#modules">Modules</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="index.html">Portfolio</a>
+                <a href="#cta" class="nav-cta">Try Free</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero fade-in">
+        <div class="hero-badge">AI-Powered Research</div>
+        <h1>Research Any Stock in Seconds, Not Hours</h1>
+        <p>AI-powered equity research that reads annual reports, financial statements, and filings so you don't have to. Get forensic accounting checks, investment recommendations, and growth triggers — instantly.</p>
+        <div class="hero-buttons">
+            <a href="#cta" class="btn-primary">Analyze a Stock →</a>
+            <a href="#demo" class="btn-outline">See HDFC Bank Demo</a>
+        </div>
+    </section>
+
+    <!-- Demo Preview -->
+    <section class="demo-section fade-in" id="demo">
+        <div class="demo-card">
+            <div class="demo-header">
+                <div class="demo-company">HDFC Bank Ltd</div>
+                <div class="demo-tags">
+                    <span class="demo-tag">HDFCBANK</span>
+                    <span class="demo-tag">financial_services</span>
+                </div>
+                <div class="demo-tabs">
+                    <div class="demo-tab">Forensic Accounting</div>
+                    <div class="demo-tab">Financial Statements</div>
+                    <div class="demo-tab active">Annual Reports</div>
+                    <div class="demo-tab">Growth Triggers</div>
+                </div>
+            </div>
+            <div class="demo-body">
+                <h3>Annual Reports Analysis</h3>
+                <div class="desc">Comprehensive analysis of annual reports covering management letters, industry analysis, financial transparency, governance, and business execution for FY 2024.</div>
+                <div class="demo-rec">Buy, based on strong financial performance and growth potential.</div>
+                <div class="demo-cols">
+                    <div class="demo-col positives">
+                        <h4>Key Positives</h4>
+                        <ul>
+                            <li>Strong financial performance and asset quality</li>
+                            <li>Successful integration of HDFC Limited</li>
+                            <li>Robust digital capabilities post-merger</li>
+                        </ul>
+                    </div>
+                    <div class="demo-col risks">
+                        <h4>Key Risks</h4>
+                        <ul>
+                            <li>Global economic uncertainties affecting growth</li>
+                            <li>Regulatory changes impacting banking operations</li>
+                            <li>Rising competition from fintech players</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="demo-metrics">
+                    <div class="demo-metric">
+                        <div class="value">1.33%</div>
+                        <div class="label">GNPA Ratio</div>
+                    </div>
+                    <div class="demo-metric">
+                        <div class="value">19.6%</div>
+                        <div class="label">CAR</div>
+                    </div>
+                    <div class="demo-metric">
+                        <div class="value">₹67,347 Cr</div>
+                        <div class="label">Profit After Tax</div>
+                    </div>
+                    <div class="demo-metric">
+                        <div class="value">₹1,06,878 Cr</div>
+                        <div class="label">Loan Book</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats fade-in">
+        <div class="stats-inner">
+            <div>
+                <div class="stat-value">100+</div>
+                <div class="stat-label">Pages Analyzed in Seconds</div>
+            </div>
+            <div>
+                <div class="stat-value">4</div>
+                <div class="stat-label">Analysis Modules</div>
+            </div>
+            <div>
+                <div class="stat-value">Real</div>
+                <div class="stat-label">Financial Data</div>
+            </div>
+            <div>
+                <div class="stat-value">AI</div>
+                <div class="stat-label">Powered Insights</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modules -->
+    <section class="modules" id="modules">
+        <h2 class="modules-title fade-in">Four Powerful Analysis Modules</h2>
+        <p class="modules-subtitle fade-in">Each module provides deep, AI-generated insights that would take a human analyst hours to produce.</p>
+
+        <!-- Module 1: Forensic Accounting -->
+        <div class="module fade-in">
+            <div class="module-content">
+                <div class="module-icon">🔍</div>
+                <h3>Forensic Accounting</h3>
+                <p>AI identifies accounting red flags, irregularities, and potential risks based on a thorough review of financial statements and related disclosures.</p>
+                <ul class="module-features">
+                    <li>Color-coded assessment (Green / Yellow / Red)</li>
+                    <li>Asset quality & NPA analysis</li>
+                    <li>Capital adequacy checks</li>
+                    <li>Profitability trend analysis</li>
+                    <li>ESG compliance & whistleblower review</li>
+                    <li>Regulatory penalty tracking</li>
+                </ul>
+            </div>
+            <div class="module-visual">
+                <div class="mock-assessment">
+                    <span class="label">Overall Assessment:</span>
+                    <span class="badge-yellow">⚠️ Yellow</span>
+                    <span class="badge-avg">Average</span>
+                </div>
+                <div class="mock-finding"><span class="dot dot-green"></span> GNPA ratio low at 1.33%, reflecting good asset quality</div>
+                <div class="mock-finding"><span class="dot dot-green"></span> Capital Adequacy Ratio robust at 19.6%</div>
+                <div class="mock-finding"><span class="dot dot-yellow"></span> Profit After Tax decreased from ₹2,461 Cr to ₹2,176 Cr</div>
+                <div class="mock-finding"><span class="dot dot-green"></span> Total Loan Book grew 18.47% to ₹1,06,878 Cr</div>
+                <div class="mock-finding"><span class="dot dot-yellow"></span> GNPA increased from 1.90% to 2.26% in FY25</div>
+                <div class="mock-finding"><span class="dot dot-red"></span> Significant unhedged foreign currency exposure</div>
+            </div>
+        </div>
+
+        <!-- Module 2: Financial Statements -->
+        <div class="module reverse fade-in">
+            <div class="module-content">
+                <div class="module-icon">📊</div>
+                <h3>Financial Statements</h3>
+                <p>Structured analysis of balance sheet, P&L, and cash flow with key ratios, trend analysis, and peer comparisons within the sector.</p>
+                <ul class="module-features">
+                    <li>Balance sheet deep-dive</li>
+                    <li>Profit & Loss breakdown</li>
+                    <li>Cash flow analysis</li>
+                    <li>Key ratios: ROE, ROA, NIM, Cost-to-Income</li>
+                    <li>Multi-year trend visualization</li>
+                    <li>Sector peer comparison</li>
+                </ul>
+            </div>
+            <div class="module-visual">
+                <div style="font-size:0.75rem; color:#737373; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:1rem; font-weight:600;">Key Financial Ratios — HDFC Bank</div>
+                <div class="mock-ratio-grid">
+                    <div class="mock-ratio"><div class="val">17.2%</div><div class="lbl">ROE</div></div>
+                    <div class="mock-ratio"><div class="val">1.9%</div><div class="lbl">ROA</div></div>
+                    <div class="mock-ratio"><div class="val">3.5%</div><div class="lbl">Net Interest Margin</div></div>
+                    <div class="mock-ratio"><div class="val">40.2%</div><div class="lbl">Cost-to-Income</div></div>
+                    <div class="mock-ratio"><div class="val">14.1%</div><div class="lbl">Deposit Growth</div></div>
+                    <div class="mock-ratio"><div class="val">18.5%</div><div class="lbl">Loan Book Growth</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module 3: Annual Reports -->
+        <div class="module fade-in">
+            <div class="module-content">
+                <div class="module-icon">📑</div>
+                <h3>Annual Reports</h3>
+                <p>AI reads and summarizes entire annual reports — giving you a clear Buy/Hold/Sell recommendation, investment thesis, key positives and risks, all in seconds.</p>
+                <ul class="module-features">
+                    <li>Buy / Hold / Sell recommendation</li>
+                    <li>Key Positives vs Key Risks</li>
+                    <li>Investment thesis in plain English</li>
+                    <li>Management letter highlights</li>
+                    <li>Business metrics extraction</li>
+                    <li>Industry & governance analysis</li>
+                </ul>
+            </div>
+            <div class="module-visual">
+                <div class="mock-buy-badge">✓ Buy — Strong financial performance and growth potential</div>
+                <div class="mock-thesis">
+                    <div class="title">Investment Thesis</div>
+                    HDFC Bank is well-positioned for sustainable growth, leveraging its extensive network and digital capabilities post-merger. The successful integration of HDFC Limited enhances product offerings and market reach across retail and corporate banking.
+                </div>
+                <div style="margin-top:1rem;">
+                    <div class="mock-finding"><span class="dot dot-green"></span> Profit after tax of ₹67,347 crore (+10.7% YoY)</div>
+                    <div class="mock-finding"><span class="dot dot-green"></span> Deposits grew 14.1% to ₹27,14,715 crore</div>
+                    <div class="mock-finding"><span class="dot dot-green"></span> Gross NPA at 1.33% — strong asset quality</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module 4: Growth Triggers -->
+        <div class="module reverse fade-in">
+            <div class="module-content">
+                <div class="module-icon">🚀</div>
+                <h3>Growth Triggers</h3>
+                <p>Identifies catalysts that could drive stock price — from new products and market expansion to regulatory tailwinds and management changes.</p>
+                <ul class="module-features">
+                    <li>New product & service launches</li>
+                    <li>Market expansion opportunities</li>
+                    <li>Regulatory tailwinds</li>
+                    <li>Management & leadership changes</li>
+                    <li>M&A activity and synergies</li>
+                    <li>Competitive moat analysis</li>
+                </ul>
+            </div>
+            <div class="module-visual">
+                <div class="mock-trigger">
+                    <div class="mock-trigger-icon">🏦</div>
+                    <div><div class="mock-trigger-label">MERGER SYNERGY</div><div class="mock-trigger-text">HDFC Ltd integration expanding product suite and distribution</div></div>
+                </div>
+                <div class="mock-trigger">
+                    <div class="mock-trigger-icon">📱</div>
+                    <div><div class="mock-trigger-label">DIGITAL PUSH</div><div class="mock-trigger-text">Digital banking adoption driving lower cost-to-income ratio</div></div>
+                </div>
+                <div class="mock-trigger">
+                    <div class="mock-trigger-icon">🌏</div>
+                    <div><div class="mock-trigger-label">MARKET EXPANSION</div><div class="mock-trigger-text">Rural & semi-urban penetration through branch network</div></div>
+                </div>
+                <div class="mock-trigger">
+                    <div class="mock-trigger-icon">📈</div>
+                    <div><div class="mock-trigger-label">CREDIT GROWTH</div><div class="mock-trigger-text">Loan book growing at 18.5% — above industry average</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works fade-in" id="how-it-works">
+        <div class="how-inner">
+            <h2>How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Enter Stock Ticker</h3>
+                    <p>Type any NSE/BSE listed company name or ticker. Or upload an annual report PDF directly.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>AI Analyzes Everything</h3>
+                    <p>Our AI reads annual reports, financial statements, and filings — extracting key data points in seconds.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Get Research Report</h3>
+                    <p>Receive a structured analysis with Buy/Hold/Sell recommendation, risk assessment, and growth triggers.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Who Is This For -->
+    <section class="audience fade-in">
+        <h2>Who Is This For?</h2>
+        <div class="audience-grid">
+            <div class="audience-card">
+                <div class="icon">👤</div>
+                <h4>Retail Investors</h4>
+                <p>Don't have time to read 100-page annual reports? Get AI-summarized insights in seconds.</p>
+            </div>
+            <div class="audience-card">
+                <div class="icon">💼</div>
+                <h4>Portfolio Managers</h4>
+                <p>Screen stocks quickly with forensic checks and growth trigger identification at scale.</p>
+            </div>
+            <div class="audience-card">
+                <div class="icon">🎓</div>
+                <h4>Students</h4>
+                <p>Learning equity research? Understand how professionals analyze companies — instantly.</p>
+            </div>
+            <div class="audience-card">
+                <div class="icon">📊</div>
+                <h4>Traders</h4>
+                <p>Making investment decisions in Indian markets? Get the research edge you need.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section fade-in" id="cta">
+        <h2>Stop Guessing. Start Researching.</h2>
+        <p>Join thousands of investors who research smarter, not harder.</p>
+        <a href="#" class="btn-primary" style="font-size:1.1rem; padding:1rem 2.5rem;">Try EquityAI Free →</a>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="index.html">Portfolio</a>
+                <a href="wealth-tracker.html">Wealth Tracker</a>
+                <a href="ai-backtester.html">AI Backtester</a>
+            </div>
+            <p>© 2026 EquityAI — AI-First Finance Portfolio</p>
+        </div>
+    </footer>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>

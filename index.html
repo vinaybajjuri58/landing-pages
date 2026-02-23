@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-First Finance — Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a0a;
+            color: #e5e5e5;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { text-decoration: none; color: inherit; }
+
+        .navbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(10,10,10,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid #1e1e1e;
+            padding: 1rem 2rem;
+        }
+        .navbar-inner {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo {
+            font-size: 1.25rem; font-weight: 800;
+            background: linear-gradient(135deg, #06b6d4, #a78bfa);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a { color: #737373; font-size: 0.9rem; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: #e5e5e5; }
+
+        .hero {
+            max-width: 1200px; margin: 0 auto;
+            padding: 8rem 2rem 6rem;
+            text-align: center;
+        }
+        .hero-badge {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            border: 1px solid #1e1e1e;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            color: #06b6d4;
+            margin-bottom: 2rem;
+            background: rgba(6,182,212,0.05);
+        }
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.03em;
+        }
+        .hero h1 .gradient {
+            background: linear-gradient(135deg, #06b6d4, #a78bfa);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: #737373;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            line-height: 1.7;
+        }
+
+        .products {
+            max-width: 1200px; margin: 0 auto;
+            padding: 4rem 2rem 8rem;
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+        .product-card {
+            background: #111111;
+            border: 1px solid #1e1e1e;
+            border-radius: 16px;
+            padding: 2.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .product-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .product-card:hover { border-color: #2a2a2a; transform: translateY(-4px); }
+        .product-card:hover::before { opacity: 1; }
+        .product-card:nth-child(1) { --accent: #06b6d4; }
+        .product-card:nth-child(2) { --accent: #a78bfa; }
+        .product-card:nth-child(3) { --accent: #22c55e; }
+        .card-icon {
+            width: 56px; height: 56px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .product-card:nth-child(1) .card-icon {
+            background: rgba(6,182,212,0.1);
+            border: 1px solid rgba(6,182,212,0.15);
+        }
+        .product-card:nth-child(2) .card-icon {
+            background: rgba(167,139,250,0.1);
+            border: 1px solid rgba(167,139,250,0.15);
+        }
+        .product-card:nth-child(3) .card-icon {
+            background: rgba(34,197,94,0.1);
+            border: 1px solid rgba(34,197,94,0.15);
+        }
+        .product-card h3 {
+            font-size: 1.3rem; font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+        .product-card p {
+            color: #737373;
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-cyan { background: #06b6d4; color: #0a0a0a; }
+        .btn-cyan:hover { background: #22d3ee; box-shadow: 0 0 30px rgba(6,182,212,0.3); }
+        .btn-purple { background: #a78bfa; color: #0a0a0a; }
+        .btn-purple:hover { background: #c4b5fd; box-shadow: 0 0 30px rgba(167,139,250,0.3); }
+        .btn-green { background: #22c55e; color: #0a0a0a; }
+        .btn-green:hover { background: #4ade80; box-shadow: 0 0 30px rgba(34,197,94,0.3); }
+        .btn .arrow { transition: transform 0.3s; }
+        .btn:hover .arrow { transform: translateX(3px); }
+
+        .about {
+            max-width: 800px; margin: 0 auto;
+            padding: 4rem 2rem 8rem;
+            text-align: center;
+        }
+        .about-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: #06b6d4;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+        .about h2 {
+            font-size: 2rem; font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+        .about p {
+            color: #737373;
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+        .divider {
+            max-width: 1200px; margin: 0 auto;
+            border: none;
+            border-top: 1px solid #1e1e1e;
+        }
+        .footer {
+            max-width: 1200px; margin: 0 auto;
+            padding: 3rem 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            color: #737373;
+            font-size: 0.85rem;
+        }
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .products-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .footer { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .products-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="#" class="logo">AI-First Finance</a>
+            <div class="nav-links">
+                <a href="#products">Products</a>
+                <a href="#about">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-badge">🚀 3 AI-Powered Finance Products</div>
+        <h1><span class="gradient">AI-First Finance</span></h1>
+        <p>Building the future of personal finance and algorithmic trading. Intelligent tools that make professional-grade finance accessible to everyone.</p>
+    </section>
+
+    <section class="products fade-in" id="products">
+        <div class="products-grid">
+            <div class="product-card">
+                <div class="card-icon">📊</div>
+                <h3>Wealth Tracker</h3>
+                <p>Smart financial calculators that help you plan investments, track wealth, and make better money decisions — all powered by AI.</p>
+                <a href="wealth-tracker.html" class="btn btn-cyan">Learn More <span class="arrow">→</span></a>
+            </div>
+            <div class="product-card">
+                <div class="card-icon">🤖</div>
+                <h3>EquityAI</h3>
+                <p>Your AI-powered financial command center. Aggregate all accounts, chat with AI about your money, and access certified CFAs.</p>
+                <a href="equity-ai.html" class="btn btn-purple">Learn More <span class="arrow">→</span></a>
+            </div>
+            <div class="product-card">
+                <div class="card-icon">⚡</div>
+                <h3>AI Backtester</h3>
+                <p>Describe trading strategies in plain English. Get institutional-grade backtests with Monte Carlo simulation — zero code required.</p>
+                <a href="ai-backtester.html" class="btn btn-green">Learn More <span class="arrow">→</span></a>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider">
+
+    <section class="about fade-in" id="about">
+        <div class="about-label">Our Vision</div>
+        <h2>Making Finance Accessible Through AI</h2>
+        <p>We believe everyone deserves access to the same financial tools and insights that were once reserved for institutions and high-net-worth individuals. Our AI-first approach democratizes sophisticated financial planning, portfolio analysis, and algorithmic trading — putting professional-grade capabilities in your hands, for free or at a fraction of the cost.</p>
+    </section>
+
+    <footer class="footer">
+        <span>© 2026 AI-First Finance. All rights reserved.</span>
+        <span>Built with 🧠 and AI</span>
+    </footer>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
